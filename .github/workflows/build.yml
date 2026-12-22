@@ -15,14 +15,20 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - uses: gradle/actions/setup-gradle@v4
-
       - name: Compilar
         run: |
+          ZIP="$PWD/$(ls *.zip | head -n 1)"
+          curl -fL -o /tmp/mdk.zip https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-47.4.0/forge-1.20.1-47.4.0-mdk.zip
+          unzip -q /tmp/mdk.zip -d /tmp/mdk
+          cd /tmp/mdk
+          rm -rf src
+          unzip -q "$ZIP"
+          sed -i 's/^mod_id=.*/mod_id=forcaresistencia/' gradle.properties
+          sed -i 's/^mod_group_id=.*/mod_group_id=com.exemplo.forcaresistencia/' gradle.properties
           chmod +x gradlew
           ./gradlew build --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
           name: forcaresistencia
-          path: build/libs/*.jar
+          path: /tmp/mdk/build/libs/*.jar
